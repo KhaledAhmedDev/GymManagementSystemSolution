@@ -1,0 +1,32 @@
+﻿using GymManagementSystemOnline.Contexts;
+using GymManagementSystemOnline.Entities;
+using GymManagementSystemOnline.Repsoitories.Contract;
+using Microsoft.EntityFrameworkCore;
+
+namespace GymManagementSystemOnline.Repositories
+{
+
+    //Singleton
+    public class PlanRepository:IPlanRepository
+    {
+        private readonly GymDbContext _dbContext;
+
+        // private GymDbContext dbContext = new GymDbContext();
+
+        public PlanRepository(GymDbContext dbContext)
+        {
+           _dbContext = dbContext;
+        }
+        public async Task<IEnumerable<Plan>> GetAllAsync(CancellationToken ct=default)
+        {
+            var plans = await _dbContext.Plans.AsNoTracking().ToListAsync(ct);
+
+            return plans;
+        }
+
+        public async Task<Plan?> GetByIdAsync(int id, CancellationToken ct = default)
+        {
+            return await _dbContext.Plans.FindAsync([id], ct);
+        }
+    }
+}
