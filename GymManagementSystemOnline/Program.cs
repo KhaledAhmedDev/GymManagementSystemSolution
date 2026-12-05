@@ -1,4 +1,5 @@
 using GymManagementSystemOnline.Contexts;
+using GymManagementSystemOnline.Profiles;
 using GymManagementSystemOnline.Repositories;
 using GymManagementSystemOnline.Repsoitories.Contract;
 using GymManagementSystemOnline.Services;
@@ -29,7 +30,14 @@ namespace GymManagementSystemOnline
             builder.Services.AddScoped<IMembershipRepository, MembershipRepository>();
 
             builder.Services.AddScoped<IPlanService, PlanService>();
+            builder.Services.AddScoped<IMemberRepository, MemberRepository>();
+            builder.Services.AddScoped<IMemberService, MemberService>();
 
+            builder.Services.AddAutoMapper(mapper => mapper.AddProfile(new MappingProfile()));
+
+            //builder.Services.AddAutoMapper(mapper => mapper.AddProfiles([new MappingProfile(),]));
+
+            //builder.Services.AddAutoMapper(cfg => { }, typeof(MappingProfile).Assembly);
 
             var app = builder.Build();
 

@@ -1,0 +1,49 @@
+﻿using AutoMapper;
+using GymManagementSystemOnline.Entities;
+using GymManagementSystemOnline.ViewModels.MemberViewModels;
+
+namespace GymManagementSystemOnline.Profiles
+{
+    public class MappingProfile:Profile
+    {
+
+        public MappingProfile()
+        {
+            MapMember();
+        }
+
+        private void MapMember()
+        {
+            /*
+              return members.Select(m => new MemberViewModel()
+            {
+                Id = m.Id,
+                Name = m.Name,
+                Email = m.Email,
+                Phone = m.Phone,
+                Gender = m.Gender.ToString()
+            });
+             */
+
+            CreateMap<Member, MemberViewModel>();
+            //.ForMember(dest => dest.Gender, options => options.MapFrom(src => src.Gender.ToString()));
+
+            //var memberToReturn = new MemberDetailsViewModel()
+            //{
+
+            //    Address = $"{member.Address.BuildingNumber}-{member.Address.Street}-{member.Address.City}",
+            //    PlanName = member.MemberSubscriptions.FirstOrDefault()?.Plan.Name,
+            //    MembershipStartDate = member.MemberSubscriptions.FirstOrDefault()?.StartDate.ToShortDateString(),
+            //    MembershipEndDate = member.MemberSubscriptions.FirstOrDefault()?.EndDate.ToShortDateString(),
+            //    MembershipStatus = member.MemberSubscriptions.FirstOrDefault()?.Status
+            //};
+
+            CreateMap<Member, MemberDetailsViewModel>()
+                .ForMember(dest => dest.Address, options => options.MapFrom(src => $"{src.Address.BuildingNumber}-{src.Address.Street}-{src.Address.City}"))
+                .ForMember(dest => dest.PlanName, options => options.MapFrom(src => src.MemberSubscriptions.Select(ms => ms.Plan.Name).FirstOrDefault()))
+                .ForMember(dest => dest.MembershipStartDate, options => options.MapFrom(src => src.MemberSubscriptions.Any() ? src.MemberSubscriptions.First().StartDate.ToShortDateString() : null))
+                .ForMember(dest => dest.MembershipEndDate, options => options.MapFrom(src => src.MemberSubscriptions.Any() ? src.MemberSubscriptions.First().EndDate.ToShortDateString() : null))
+                .ForMember(dest => dest.MembershipStatus, options => options.MapFrom(src => src.MemberSubscriptions.Any() ? src.MemberSubscriptions.First().Status : null));
+        }
+    }
+}
