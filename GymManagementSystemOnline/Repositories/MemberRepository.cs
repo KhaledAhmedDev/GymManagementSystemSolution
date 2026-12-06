@@ -2,6 +2,7 @@
 using GymManagementSystemOnline.Entities;
 using GymManagementSystemOnline.Repsoitories.Contract;
 using Microsoft.EntityFrameworkCore;
+using System.Linq.Expressions;
 
 namespace GymManagementSystemOnline.Repositories
 {
@@ -13,6 +14,9 @@ namespace GymManagementSystemOnline.Repositories
         {
             _dbContext = dbContext;
         }
+
+
+
         public async Task<IEnumerable<Member>> GetAllMembersAsync(CancellationToken ct = default)
         {
             return await _dbContext.Members.AsNoTracking().ToListAsync(ct);
@@ -27,6 +31,49 @@ namespace GymManagementSystemOnline.Repositories
                  .Take(1))
                 .ThenInclude(ms => ms.Plan)
                 .FirstOrDefaultAsync(ms => ms.Id == id);
+        }
+
+
+        public async Task<bool> AnyAsync(Expression<Func<Member, bool>> predicate, CancellationToken ct = default)
+        {
+            return await _dbContext.Members.AnyAsync(predicate, ct);
+        }
+
+        public async Task<int> AddAsync(Member member, CancellationToken ct = default)
+        {
+            _dbContext.Members.Add(member);  // Change Tracker state member into added
+
+            return await SaveAllAsync();
+        }
+
+        public async Task<Member?> FirstOrDefault(Expression<Func<Member, bool>> predicate, bool tracking = false, CancellationToken ct = default)
+        {
+            return await (tracking ?_dbContext.Members.FirstOrDefaultAsync(predicate, ct)
+                : _dbContext.Members.AsNoTracking().FirstOrDefaultAsync(predicate, ct));
+        }
+
+        public async Task<int> UpdateMemberAsync(CancellationToken ct = default)
+        {
+            return await SaveAllAsync();
+        }
+
+        private async Task<int> SaveAllAsync()
+        {
+            try
+            {
+                return await _dbContext.SaveChangesAsync();
+            }
+            catch(DbUpdateException ex)
+            {
+                Console.WriteLine(ex);
+                return 0;
+            }
+        }
+
+        public async Task<int> DeleteAsync(Member member, CancellationToken ct = default)
+        {
+            _dbContext.Members.Remove(member);  //state =>deleted
+            return await SaveAllAsync();
         }
     }
 }

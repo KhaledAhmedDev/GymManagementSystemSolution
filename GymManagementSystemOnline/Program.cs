@@ -1,4 +1,6 @@
 using GymManagementSystemOnline.Contexts;
+using GymManagementSystemOnline.DataSeeding;
+using GymManagementSystemOnline.Extensions;
 using GymManagementSystemOnline.Profiles;
 using GymManagementSystemOnline.Repositories;
 using GymManagementSystemOnline.Repsoitories.Contract;
@@ -11,13 +13,13 @@ namespace GymManagementSystemOnline
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
 
             // Add services to the container.
             builder.Services.AddControllersWithViews();
-;  //DI Let CLR To Inject object from any controller when any route to this Controller
+         //DI Let CLR To Inject object from any controller when any route to this Controller
                                                          // builder.Services.AddScoped<PlanRepository>();
 
             builder.Services.AddScoped<IPlanRepository,PlanRepository>();
@@ -34,14 +36,13 @@ namespace GymManagementSystemOnline
             builder.Services.AddScoped<IMemberService, MemberService>();
 
             builder.Services.AddAutoMapper(mapper => mapper.AddProfile(new MappingProfile()));
-
             //builder.Services.AddAutoMapper(mapper => mapper.AddProfiles([new MappingProfile(),]));
 
             //builder.Services.AddAutoMapper(cfg => { }, typeof(MappingProfile).Assembly);
 
             var app = builder.Build();
 
-            // Configure the HTTP request pipeline.
+            await app.MigrateAndSeedAsync();
             if (!app.Environment.IsDevelopment())
             {
                 app.UseExceptionHandler("/Home/Error");
