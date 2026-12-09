@@ -39,6 +39,9 @@ namespace GymManagementSystemOnline
             //builder.Services.AddAutoMapper(mapper => mapper.AddProfiles([new MappingProfile(),]));
 
             //builder.Services.AddAutoMapper(cfg => { }, typeof(MappingProfile).Assembly);
+            builder.Services.AddScoped<ITrainerService, TrainerService>();
+            builder.Services.AddScoped<ITrainerRepository, TrainerRepository>();
+            builder.Services.AddScoped<ISessionRepository, SessionRepository>();
 
             var app = builder.Build();
 

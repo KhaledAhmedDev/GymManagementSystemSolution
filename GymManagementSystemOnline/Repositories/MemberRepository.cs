@@ -43,7 +43,7 @@ namespace GymManagementSystemOnline.Repositories
         {
             _dbContext.Members.Add(member);  // Change Tracker state member into added
 
-            return await SaveAllAsync();
+            return await SaveAllAsync(ct);
         }
 
         public async Task<Member?> FirstOrDefault(Expression<Func<Member, bool>> predicate, bool tracking = false, CancellationToken ct = default)
@@ -54,14 +54,20 @@ namespace GymManagementSystemOnline.Repositories
 
         public async Task<int> UpdateMemberAsync(CancellationToken ct = default)
         {
-            return await SaveAllAsync();
+            return await SaveAllAsync(ct);
         }
 
-        private async Task<int> SaveAllAsync()
+        public async Task<int> DeleteAsync(Member member, CancellationToken ct = default)
+        {
+            _dbContext.Members.Remove(member);  //state =>deleted
+            return await SaveAllAsync(ct);
+        }
+
+        private async Task<int> SaveAllAsync(CancellationToken ct)
         {
             try
             {
-                return await _dbContext.SaveChangesAsync();
+                return await _dbContext.SaveChangesAsync(ct);
             }
             catch(DbUpdateException ex)
             {
@@ -70,10 +76,6 @@ namespace GymManagementSystemOnline.Repositories
             }
         }
 
-        public async Task<int> DeleteAsync(Member member, CancellationToken ct = default)
-        {
-            _dbContext.Members.Remove(member);  //state =>deleted
-            return await SaveAllAsync();
-        }
+
     }
 }
