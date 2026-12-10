@@ -23,7 +23,7 @@ namespace GymManagementSystemOnline.Services
 
         public async Task<IEnumerable<MemberViewModel>> GetAllMembersAsync(CancellationToken ct = default)
         {
-            var members = await _memberRepository.GetAllMembersAsync(ct);
+            var members = await _memberRepository.GetAllAsync(ct);
             return _mapper.Map< IEnumerable<MemberViewModel>>(members);
 
         }
@@ -66,7 +66,7 @@ namespace GymManagementSystemOnline.Services
 
         public async Task<UpdateMemberViewModel?> GetMemberToUpdate(int id, CancellationToken ct = default)
         {
-            var member = await _memberRepository.FirstOrDefault(m => m.Id == id);
+            var member = await _memberRepository.FirstOrDefaultAsync(m => m.Id == id);
 
             return member is null?null: _mapper.Map< UpdateMemberViewModel>(member);
 
@@ -74,7 +74,7 @@ namespace GymManagementSystemOnline.Services
 
         public async Task<bool> UpdateMemberAsync(int id, UpdateMemberViewModel model, CancellationToken ct = default)
         {
-            var member = await _memberRepository.FirstOrDefault(m => m.Id == id, tracking: true, ct);  //unmodified
+            var member = await _memberRepository.FirstOrDefaultAsync(m => m.Id == id, tracking: true, ct);  //unmodified
 
             if (member is null)
                 return false;
@@ -91,7 +91,7 @@ namespace GymManagementSystemOnline.Services
             //member => modified/Changed
             member.UpdatedAt = DateTime.UtcNow;
 
-            var result = await _memberRepository.UpdateMemberAsync(ct);
+            var result = await _memberRepository.UpdateAsync(ct);
 
             return result > 0;
 
@@ -101,7 +101,7 @@ namespace GymManagementSystemOnline.Services
 
         public async Task<bool> RemoveMemberAsync(int id, CancellationToken ct = default)
         {
-            var member = await _memberRepository.FirstOrDefault(m => m.Id == id, true, ct);  //unchanged
+            var member = await _memberRepository.FirstOrDefaultAsync(m => m.Id == id, true, ct);  //unchanged
 
             if (member is null)
                 return false;

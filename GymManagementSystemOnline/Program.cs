@@ -1,5 +1,6 @@
 using GymManagementSystemOnline.Contexts;
 using GymManagementSystemOnline.DataSeeding;
+using GymManagementSystemOnline.Entities;
 using GymManagementSystemOnline.Extensions;
 using GymManagementSystemOnline.Profiles;
 using GymManagementSystemOnline.Repositories;
@@ -40,8 +41,11 @@ namespace GymManagementSystemOnline
 
             //builder.Services.AddAutoMapper(cfg => { }, typeof(MappingProfile).Assembly);
             builder.Services.AddScoped<ITrainerService, TrainerService>();
-            builder.Services.AddScoped<ITrainerRepository, TrainerRepository>();
+           // builder.Services.AddScoped<ITrainerRepository, TrainerRepository>();
             builder.Services.AddScoped<ISessionRepository, SessionRepository>();
+            builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
+
+            builder.Services.AddScoped<IMemberShipService, MemberShipService>();
 
             var app = builder.Build();
 

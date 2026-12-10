@@ -8,26 +8,29 @@ namespace GymManagementSystemOnline.Services
 {
     public class TrainerService : ITrainerService
     {
-        private readonly ITrainerRepository _trainerRepository;
-        private readonly ISessionRepository _sessionRepository;
-        private readonly IMapper mapper;
+        private readonly IGenericRepository<Trainer> _trainerRepository;
 
-        public TrainerService(ITrainerRepository trainerRepository, ISessionRepository sessionRepository, IMapper mapper)
+        //private readonly ITrainerRepository _trainerRepository;
+        private readonly ISessionRepository _sessionRepository;
+        private readonly IMapper _mapper;
+
+        public TrainerService(IGenericRepository<Trainer> trainerRepository, ISessionRepository sessionRepository, IMapper mapper)
+
         {
             _trainerRepository = trainerRepository;
             _sessionRepository = sessionRepository;
-            this.mapper = mapper;
+            _mapper = mapper;
         }
         public async Task<IEnumerable<TrainerViewModel>> GetAllTrainersAsync(CancellationToken ct = default)
         {
             var trainers = await _trainerRepository.GetAllAsync(ct: ct);
-            return mapper.Map<IEnumerable<TrainerViewModel>>(trainers);
+            return _mapper.Map<IEnumerable<TrainerViewModel>>(trainers);
         }
 
         public async Task<TrainerViewModel?> GetTrainerDetailsAsync(int trainerId, CancellationToken ct = default)
         {
             var trainer = await _trainerRepository.FirstOrDefaultAsync(t => t.Id == trainerId, ct: ct);
-            return trainer is null ? null : mapper.Map<TrainerViewModel>(trainer);
+            return trainer is null ? null : _mapper.Map<TrainerViewModel>(trainer);
         }
 
         public async Task<bool> CreateTrainerAsync(CreateTrainerViewModel model, CancellationToken ct = default)
@@ -42,7 +45,7 @@ namespace GymManagementSystemOnline.Services
                 return false;
 
 
-            var trainer = mapper.Map<Trainer>(model);
+            var trainer = _mapper.Map<Trainer>(model);
             trainer.HireDate = DateTime.Now;
 
             return await _trainerRepository.AddAsync(trainer, ct) > 0;
@@ -51,7 +54,7 @@ namespace GymManagementSystemOnline.Services
         public async Task<TrainerToUpdateViewModel?> GetTrainerToUpdateAsync(int trainerId, CancellationToken ct = default)
         {
             var trainer = await _trainerRepository.FirstOrDefaultAsync(t => t.Id == trainerId, ct: ct);
-            return trainer is null ? null : mapper.Map<TrainerToUpdateViewModel>(trainer);
+            return trainer is null ? null : _mapper.Map<TrainerToUpdateViewModel>(trainer);
         }
 
         public async Task<bool> RemoveTrainerAsync(int trainerId, CancellationToken ct = default)
@@ -76,7 +79,7 @@ namespace GymManagementSystemOnline.Services
             if (await _trainerRepository.AnyAsync(t => t.Phone == model.Phone && t.Id != trainerId, ct))
                 return false;
 
-            mapper.Map(model, trainer);
+            _mapper.Map(model, trainer);
             trainer.UpdatedAt = DateTime.UtcNow;
 
             return await _trainerRepository.UpdateAsync(ct) > 0;

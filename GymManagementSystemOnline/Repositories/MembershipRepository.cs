@@ -19,5 +19,14 @@ namespace GymManagementSystemOnline.Repositories
 
             return await _dbContext.Memberships.AnyAsync(predicate, ct);
         }
+
+        public async Task<IEnumerable<Membership>> GetAllMembershipsWithPlanAndMemberAsync(CancellationToken ct = default)
+        {
+            return await _dbContext.Memberships
+                 .Include(ms => ms.Member)
+                 .Include(ms => ms.Plan)
+                 .OrderBy(ms=>ms.StartDate)
+                 .ToListAsync(ct);
+        }
     }
 }

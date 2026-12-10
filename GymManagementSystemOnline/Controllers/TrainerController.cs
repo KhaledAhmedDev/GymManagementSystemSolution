@@ -97,6 +97,7 @@ namespace GymManagementSystemOnline.Controllers
         }
 
         [HttpPost]
+        [ActionName("Delete")]
         public async Task<IActionResult> DeleteConfirmed(int id, CancellationToken ct)
         {
             var result = await _trainerService.RemoveTrainerAsync(id, ct);
