@@ -109,7 +109,8 @@ namespace GymManagementSystemOnline.Profiles
         {
             CreateMap<Membership, MembershipViewModel>();
 
-
+            CreateMap<Member, MemberSelectListViewModel>();
+            CreateMap<Plan, PlanSelectListViewModel>();
                
                 
         }
