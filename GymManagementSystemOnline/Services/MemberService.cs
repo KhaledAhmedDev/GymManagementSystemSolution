@@ -9,13 +9,15 @@ namespace GymManagementSystemOnline.Services
     public class MemberService : IMemberService
     {
         private readonly IMemberRepository _memberRepository;
+        private readonly IAttachementService _attachementService;
         private readonly IMapper _mapper;
         private readonly IMembershipRepository _membershipRepository;
 
-        public MemberService(IMemberRepository memberRepository,IMapper mapper,IMembershipRepository membershipRepository)
+        public MemberService(IMemberRepository memberRepository,IAttachementService attachementService,IMapper mapper,IMembershipRepository membershipRepository)
         {
            _memberRepository = memberRepository;
-           _mapper = mapper;
+           _attachementService = attachementService;
+            _mapper = mapper;
            _membershipRepository = membershipRepository;
         }
 
@@ -40,6 +42,8 @@ namespace GymManagementSystemOnline.Services
             return _mapper.Map<MemberDetailsViewModel>(member);
         }
 
+
+        private const string PhotosFolder = "MemberPhotos";
         public async Task<bool> CreateMemberAsync(CreateMemberViewModel model, CancellationToken ct = default)
         {
             //Member Must Be Old Enough  >16 yrs
@@ -56,8 +60,16 @@ namespace GymManagementSystemOnline.Services
             if (await _memberRepository.AnyAsync(m => m.Phone == model.Phone))
                 return false;
 
+            await using var photoInputStream = model.PhotoFile.OpenReadStream();
+
+            var photo = await _attachementService.UploadAsync(photoInputStream, model.PhotoFile.FileName, PhotosFolder, ct);
+
+            if (string.IsNullOrEmpty(photo))
+                return false;
+
 
             var member = _mapper.Map< Member>(model);  //detached
+            member.Photo = photo;
 
             var result = await _memberRepository.AddAsync(member, ct); // >0
 

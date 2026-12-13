@@ -47,8 +47,10 @@ namespace GymManagementSystemOnline
 
             builder.Services.AddScoped<IMemberShipService, MemberShipService>();
 
-            var app = builder.Build();
+            builder.Services.AddScoped<IAttachementService, AttachementService>();
 
+            var app = builder.Build();
+          
             await app.MigrateAndSeedAsync();
             if (!app.Environment.IsDevelopment())
             {
