@@ -4,12 +4,14 @@ using GymManagementSystemOnline.Repositories;
 using GymManagementSystemOnline.Repsoitories.Contract;
 using GymManagementSystemOnline.Services.Contract;
 using GymManagementSystemOnline.ViewModels.PlanViewModels;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Internal;
 
 namespace GymManagementSystemOnline.Controllers
 {
+    [Authorize]  //Action filter UseAuthenication :will be activated and check that user request i having cookie with it [cookie that server genrate it]
 
     public class PlanController : Controller
     {

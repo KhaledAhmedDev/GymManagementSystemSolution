@@ -1,12 +1,14 @@
 using GymManagementSystemOnline.Contexts;
 using GymManagementSystemOnline.DataSeeding;
 using GymManagementSystemOnline.Entities;
+using GymManagementSystemOnline.Entities.Identity;
 using GymManagementSystemOnline.Extensions;
 using GymManagementSystemOnline.Profiles;
 using GymManagementSystemOnline.Repositories;
 using GymManagementSystemOnline.Repsoitories.Contract;
 using GymManagementSystemOnline.Services;
 using GymManagementSystemOnline.Services.Contract;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -48,10 +50,28 @@ namespace GymManagementSystemOnline
             builder.Services.AddScoped<IMemberShipService, MemberShipService>();
 
             builder.Services.AddScoped<IAttachementService, AttachementService>();
+            builder.Services.AddScoped<IAnalyticalService, AnalyticalService>();
+
+            builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
+            {
+                options.User.RequireUniqueEmail = true;
+                options.Password.RequiredLength = 6;
+                options.Password.RequireUppercase = true;
+                options.Password.RequireLowercase = true;
+                options.Lockout.MaxFailedAccessAttempts = 5;
+                options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
+
+                
+            })
+                .AddEntityFrameworkStores<GymDbContext>();
 
             var app = builder.Build();
+
+            
+            
           
             await app.MigrateAndSeedAsync();
+
             if (!app.Environment.IsDevelopment())
             {
                 app.UseExceptionHandler("/Home/Error");
@@ -62,12 +82,13 @@ namespace GymManagementSystemOnline
             app.UseHttpsRedirection();
             app.UseRouting();
 
-            app.UseAuthorization();
+            app.UseAuthentication(); //middleware will be activated to check whor are you [check if you have cookie after login request,Future Requests Must Hold Cookie]
+            app.UseAuthorization();  //Middleware will be activated to check if ur role/permession match action role
 
             app.MapStaticAssets();
             app.MapControllerRoute(
                 name: "default",
-                pattern: "{controller=Home}/{action=Index}/{id?}")
+                pattern: "{controller=Account}/{action=Login}/{id?}")
                 .WithStaticAssets();
 
             app.Run();

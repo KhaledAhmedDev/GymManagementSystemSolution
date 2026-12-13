@@ -1,16 +1,21 @@
 ﻿using GymManagementSystemOnline.Services.Contract;
 using GymManagementSystemOnline.ViewModels.MemberViewModels;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace GymManagementSystemOnline.Controllers
 {
+    [Authorize(Roles ="SuperAdmin")]  //Action filter UseAuthenication :will be activated and check that user request i having cookie with it [cookie that server genrate it]
+
     public class MemberController : Controller
     {
         private readonly IMemberService _memberService;
+        private readonly IAttachementService _attachementService;
 
-        public MemberController(IMemberService memberService)
+        public MemberController(IMemberService memberService,IAttachementService attachementService)
         {
            _memberService = memberService;
+            _attachementService = attachementService;
         }
 
 
@@ -143,6 +148,24 @@ namespace GymManagementSystemOnline.Controllers
           return  RedirectToAction(nameof(Index));
         }
 
+
+
+        [HttpGet]
+
+        public async Task<IActionResult>Picture(int id,CancellationToken ct)
+        {
+            var photo = await _memberService.GetMemberPhotoAsync(id, ct);
+
+            if (string.IsNullOrEmpty(photo))
+                return NotFound();
+
+            var file =  _attachementService.GetFile(photo, "MemberPhotos");
+
+            if (file is null)
+                return NotFound();
+
+            return File(file.Value.stream, file.Value.contentType);
+        }
 
 
         

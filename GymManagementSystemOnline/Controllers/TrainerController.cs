@@ -1,9 +1,12 @@
 ﻿using GymManagementSystemOnline.Services.Contract;
 using GymManagementSystemOnline.ViewModels.TrainerViewModels;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace GymManagementSystemOnline.Controllers
 {
+    [Authorize(Roles ="SuperAdmin")]  //Action filter UseAuthenication :will be activated and check that user request i having cookie with it [cookie that server genrate it]
+
     public class TrainerController : Controller
     {
         private readonly ITrainerService _trainerService;

@@ -9,6 +9,8 @@ namespace GymManagementSystemOnline.Repsoitories.Contract
 
         Task<Member?>GetMemberWithUpcomingOrCurrentMembershipByIdAsync(int id,DateTime now, CancellationToken ct = default);
 
+        Task<string?> GetPhotoAsync(int memberId, CancellationToken ct = default);
+
        
 
        

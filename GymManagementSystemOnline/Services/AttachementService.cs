@@ -17,6 +17,9 @@ namespace GymManagementSystemOnline.Services
             _logger = logger;
             _env = env;
         }
+
+
+
         public async Task<string?> UploadAsync(Stream fileStream, string fileName, string folderName, CancellationToken ct = default)
         {
             //Stream:Pipeline that make a streaming with server [file cut it into chunks or bytes] byte by byte till it uploaded completely
@@ -105,6 +108,60 @@ namespace GymManagementSystemOnline.Services
                 return null!;
             }
 
+
+
+
+        }
+
+        public bool Delete(string fileName, string folderName)
+        {
+            if (string.IsNullOrEmpty(fileName) || string.IsNullOrEmpty(folderName))
+                return false;
+
+            try
+            {
+                var folderFullPath = Path.Combine(_env.ContentRootPath, folderName);
+                var filePath = Path.Combine(folderFullPath, Path.GetFileName(fileName));  // clean up file Name
+
+                if (!File.Exists(filePath))
+                    return false;
+
+                File.Delete(filePath);
+
+                return true;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed To delete Photo from server");
+                return false;
+            }
+        }
+
+        public (Stream stream, string contentType)? GetFile(string fileName, string folderName)
+        {
+            if (string.IsNullOrEmpty(fileName) || string.IsNullOrEmpty(folderName))
+                return null;
+
+            var folderFullPath = Path.Combine(_env.ContentRootPath, folderName);
+            var filePath = Path.Combine(folderFullPath, Path.GetFileName(fileName));  // clean up file Name
+
+            if (!File.Exists(filePath))
+                return null;
+
+            var extension = Path.GetExtension(fileName).ToLowerInvariant();
+
+            var contentType = extension switch
+            {
+                ".jpg" or ".jpeg" => "image/jpeg",
+                ".png" => "image/png",
+                _ => "application/octet-stream"   // unknow binary file [not from allowed extensions]
+            };
+
+            var stream = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.Read);
+
+
+
+            return (stream, contentType);
 
 
 

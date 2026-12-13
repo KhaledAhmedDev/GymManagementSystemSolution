@@ -1,5 +1,7 @@
 ﻿using GymManagementSystemOnline.Contexts;
 using GymManagementSystemOnline.DataSeeding;
+using GymManagementSystemOnline.Entities.Identity;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace GymManagementSystemOnline.Extensions
@@ -39,6 +41,12 @@ namespace GymManagementSystemOnline.Extensions
 
             //var folderSeedPath=Path.Combine(Directory.GetCurrentDirectory(),"wwwroot","files")
             await GymDataSeeding.SeedAsync(dbContext, folderSeedPath, logger);
+
+            var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+            var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+
+
+            await IdentityDataSeeding.SeedIdentityAsync( userManager,roleManager, logger);
 
         }
 

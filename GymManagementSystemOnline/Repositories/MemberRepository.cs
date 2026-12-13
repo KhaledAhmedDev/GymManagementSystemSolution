@@ -15,7 +15,13 @@ namespace GymManagementSystemOnline.Repositories
            
         }
 
-
+        public async Task<string?> GetPhotoAsync(int memberId, CancellationToken ct = default)
+        {
+            return await _dbContext.Members
+                .AsNoTracking().Where(m => m.Id == memberId)
+                .Select(m => m.Photo)
+                .FirstOrDefaultAsync(ct);
+        }
 
         public async Task<Member?> GetMemberWithUpcomingOrCurrentMembershipByIdAsync(int id,DateTime now, CancellationToken ct = default)
         {

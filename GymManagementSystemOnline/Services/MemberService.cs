@@ -71,9 +71,15 @@ namespace GymManagementSystemOnline.Services
             var member = _mapper.Map< Member>(model);  //detached
             member.Photo = photo;
 
-            var result = await _memberRepository.AddAsync(member, ct); // >0
+            var result = await _memberRepository.AddAsync(member, ct)>0; // >0
 
-            return result > 0;
+
+            if (!result && member.Photo is not null)
+                _attachementService.Delete(member.Photo, PhotosFolder);
+
+            return result;
+
+           
         }
 
         public async Task<UpdateMemberViewModel?> GetMemberToUpdate(int id, CancellationToken ct = default)
@@ -125,11 +131,24 @@ namespace GymManagementSystemOnline.Services
 
 
 
-            var result = await _memberRepository.DeleteAsync(member, ct);
-
-            return result > 0;
+            var result = await _memberRepository.DeleteAsync(member, ct)>0;
 
 
+            if (result && member.Photo is not null)
+                _attachementService.Delete(member.Photo, PhotosFolder);
+
+            return result;
+
+
+
+            
+
+
+        }
+
+        public async Task<string?> GetMemberPhotoAsync(int memberId, CancellationToken ct = default)
+        {
+            return await _memberRepository.GetPhotoAsync(memberId, ct);
         }
     }
 }

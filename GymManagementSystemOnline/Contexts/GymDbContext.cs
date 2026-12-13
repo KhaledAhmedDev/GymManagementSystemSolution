@@ -1,4 +1,7 @@
 ﻿using GymManagementSystemOnline.Entities;
+using GymManagementSystemOnline.Entities.Identity;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using System.Reflection;
 
@@ -6,7 +9,7 @@ namespace GymManagementSystemOnline.Contexts
 {
 
     //scoped
-    public class GymDbContext:DbContext
+    public class GymDbContext:IdentityDbContext<ApplicationUser>
     {
 
         public GymDbContext(DbContextOptions options):base(options)
@@ -20,9 +23,14 @@ namespace GymManagementSystemOnline.Contexts
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+            base.OnModelCreating(modelBuilder); //take configurations of Parent Context
             modelBuilder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
-            
+
+          
+
+
         }
+
 
 
         #region DbSets
@@ -31,6 +39,7 @@ namespace GymManagementSystemOnline.Contexts
         public DbSet<Session> Sessions { get; set; }
         public DbSet<Plan> Plans { get; set; }
         public DbSet<Membership> Memberships { get; set; }
+
         #endregion
     }
 }

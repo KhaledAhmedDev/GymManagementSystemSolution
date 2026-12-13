@@ -1,10 +1,13 @@
 ﻿using GymManagementSystemOnline.Services.Contract;
 using GymManagementSystemOnline.ViewModels.MembershipViewModels;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace GymManagementSystemOnline.Controllers
 {
+    [Authorize]  //Action filter UseAuthenication :will be activated and check that user request i having cookie with it [cookie that server genrate it]
+
     public class MembershipController : Controller
     {
         private readonly IMemberShipService _memberShipService;

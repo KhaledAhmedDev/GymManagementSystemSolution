@@ -17,5 +17,7 @@ namespace GymManagementSystemOnline.Repsoitories.Contract
         Task<int> UpdateAsync(CancellationToken ct = default);
 
         Task<int> DeleteAsync(TEntity entity, CancellationToken ct = default);
+
+        Task<int> CountAsync(Expression<Func<TEntity, bool>>? expression = default, CancellationToken ct = default);
     }
 }
