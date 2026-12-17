@@ -22,7 +22,7 @@ namespace GymManagementSystemOnline.DataSeeding
                 {
                     FirstName = "Khaled",
                     LastName = "Ahmed",
-                    Email = "KhaledAhmed12@gmail.com",
+                    Email = "Khaled.Ahmed.farouk225@gmail.com",
                     UserName = "Khaled_Ahmed",
                     PhoneNumber = "010708655871",
 

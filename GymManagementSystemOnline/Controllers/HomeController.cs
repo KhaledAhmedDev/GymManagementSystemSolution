@@ -20,6 +20,7 @@ namespace GymManagementSystemOnline.Controllers
         }
         public async Task<IActionResult> Index(CancellationToken ct)
         {
+             
            
             return View(await _analyticalService.GetAnalyticsAsync(ct));
         }

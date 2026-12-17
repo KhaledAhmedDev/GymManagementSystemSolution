@@ -8,6 +8,7 @@ using GymManagementSystemOnline.Repositories;
 using GymManagementSystemOnline.Repsoitories.Contract;
 using GymManagementSystemOnline.Services;
 using GymManagementSystemOnline.Services.Contract;
+using GymManagementSystemOnline.Settings;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -58,12 +59,29 @@ namespace GymManagementSystemOnline
                 options.Password.RequiredLength = 6;
                 options.Password.RequireUppercase = true;
                 options.Password.RequireLowercase = true;
-                options.Lockout.MaxFailedAccessAttempts = 5;
-                options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
+                options.Lockout.MaxFailedAccessAttempts = 6;
+                options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(10);
 
                 
             })
-                .AddEntityFrameworkStores<GymDbContext>();
+                .AddEntityFrameworkStores<GymDbContext>()
+                .AddDefaultTokenProviders();
+
+
+            builder.Services.Configure<DataProtectionTokenProviderOptions>(options =>
+            {
+                options.TokenLifespan = TimeSpan.FromHours(2);
+            });
+
+            builder.Services.AddScoped<IMailService, MailService>();
+
+            builder.Services.Configure<MailSettings>(builder.Configuration.GetSection("MailSettings"));
+
+            //builder.Services.ConfigureApplicationCookie(options =>
+            //{
+            //    options.LoginPath = "/Auth/Login";
+            //    options.AccessDeniedPath = "/Auth/Access"
+            //});
 
             var app = builder.Build();
 
