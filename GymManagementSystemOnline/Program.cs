@@ -52,6 +52,7 @@ namespace GymManagementSystemOnline
 
             builder.Services.AddScoped<IAttachementService, AttachementService>();
             builder.Services.AddScoped<IAnalyticalService, AnalyticalService>();
+            builder.Services.AddScoped<ISessionService, SessionService>();
 
             builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
             {

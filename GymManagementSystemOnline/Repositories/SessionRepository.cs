@@ -6,15 +6,26 @@ using System.Linq.Expressions;
 
 namespace GymManagementSystemOnline.Repositories
 {
-    public class SessionRepository:ISessionRepository
+    public class SessionRepository:GenericRepository<Session>,ISessionRepository
     {
-        private readonly GymDbContext _dbContext;
 
-        public SessionRepository(GymDbContext dbContext)
+        public SessionRepository(GymDbContext dbContext) : base(dbContext)
         {
-            _dbContext = dbContext;
+            
         }
-        public async Task<bool> AnyAsync(Expression<Func<Session, bool>> predicate, CancellationToken ct = default)
-         => await _dbContext.Sessions.AnyAsync(predicate, ct);
+
+        public async Task<IEnumerable<Session>> GetAllSessionsWithTrainerAsync(Expression<Func<Session, bool>>? predicate = null, CancellationToken ct = default)
+        {
+            IQueryable<Session> query = _dbContext.Sessions.AsNoTracking().Include(s => s.Trainer);
+
+            if (predicate is not null) query = query.Where(predicate);
+
+            return await query.OrderByDescending(s => s.StartDate).ToListAsync(ct);
+        }
+
+        public Task<Session?> GetSessionWithTrainerAsync(int sessionId, CancellationToken ct = default)
+            => _dbContext.Sessions.AsNoTracking()
+                  .Include(s => s.Trainer)
+                  .FirstOrDefaultAsync(s => s.Id == sessionId, ct);
     }
 }

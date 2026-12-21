@@ -3,8 +3,10 @@ using System.Linq.Expressions;
 
 namespace GymManagementSystemOnline.Repsoitories.Contract
 {
-    public interface ISessionRepository
+    public interface ISessionRepository:IGenericRepository<Session>
     {
-        Task<bool> AnyAsync(Expression<Func<Session, bool>> predicate, CancellationToken ct = default);
+
+        Task<IEnumerable<Session>> GetAllSessionsWithTrainerAsync(Expression<Func<Session, bool>>? predicate = null, CancellationToken ct = default);
+        Task<Session?> GetSessionWithTrainerAsync(int sessionId, CancellationToken ct = default);
     }
 }
